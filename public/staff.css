@@ -1,0 +1,509 @@
+/* 직원용 태블릿 화면. 가로로 두면 오른쪽에 QR과 추가 칸이 붙고, 세로로 두면 목록 위로 올라간다. */
+html,
+body {
+  height: 100%;
+}
+
+#desk {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px;
+  grid-template-areas: "head side" "main side";
+  height: 100vh;
+  height: 100dvh;
+}
+
+.icon {
+  width: 56px;
+  padding: 0;
+  background: none;
+}
+
+/* ---------- 로그인 ---------- */
+
+#gate {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+  background: var(--gold);
+}
+
+#login {
+  display: grid;
+  gap: 8px;
+  width: min(420px, 100%);
+  padding: 32px 28px 28px;
+  border-radius: 28px;
+  background: #fff;
+}
+
+#login img {
+  margin: 0 auto 4px;
+  border-radius: 50%;
+}
+
+#login h1 {
+  text-align: center;
+}
+
+#gate-text {
+  margin-bottom: 12px;
+  color: var(--sub);
+  text-align: center;
+}
+
+#login > label {
+  margin: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--red);
+}
+
+/* ---------- 위쪽 줄 ---------- */
+
+header {
+  position: relative;
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 24px;
+}
+
+header img {
+  border-radius: 50%;
+}
+
+header h1 {
+  flex: 1;
+  font-size: 27px;
+}
+
+.switch {
+  gap: 12px;
+  padding: 0 14px;
+  background: none;
+}
+
+.switch i {
+  width: 58px;
+  height: 34px;
+  border-radius: 17px;
+  background: radial-gradient(circle 13px at 17px 50%, #fff 96%, transparent) #b9a893;
+  transition: background-position 0.15s;
+}
+
+.switch[aria-checked="true"] i {
+  background: radial-gradient(circle 13px at 41px 50%, #fff 96%, transparent) var(--red);
+}
+
+#menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 6px);
+  right: 16px;
+  display: grid;
+  width: 230px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(51 32 15 / 0.28);
+}
+
+#menu > * {
+  justify-content: flex-start;
+  background: none;
+  font-weight: 600;
+}
+
+/* ---------- 대기 목록 ---------- */
+
+main {
+  position: relative;
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+}
+
+main > .offline {
+  flex: none;
+  margin: 0 24px 12px;
+}
+
+#closed {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  margin: 0 24px 8px;
+  padding: 14px 14px 14px 20px;
+  border-radius: 18px;
+  background: var(--gold-soft);
+}
+
+#closed p {
+  flex: 1;
+}
+
+#closed b {
+  display: block;
+}
+
+nav {
+  display: flex;
+  flex: none;
+  gap: 26px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+nav button {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--sub);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+nav button[aria-pressed="true"] {
+  box-shadow: inset 0 -4px var(--red);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+#list {
+  flex: 1;
+  padding: 0 0 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+#list:empty {
+  display: none;
+}
+
+li {
+  scroll-margin-bottom: 96px; /* 아래 알림에 가리지 않을 만큼 */
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 88px;
+  padding: 14px 18px 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+li.new {
+  animation: arrive 2.4s ease-out;
+}
+
+@keyframes arrive {
+  from { background: var(--gold); }
+}
+
+.no {
+  font: 400 38px/1 var(--title);
+}
+
+.who strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.who span {
+  color: var(--sub);
+  font-size: 16px;
+}
+
+.acts,
+.extra {
+  display: flex;
+  gap: 8px;
+}
+
+.acts button:not(.icon) {
+  min-width: 98px;
+  padding: 0 14px;
+  font-size: 18px;
+}
+
+.acts .icon {
+  width: 48px;
+  color: var(--sub);
+}
+
+/* 지금 눌러야 할 버튼만 빨갛게: 맨 앞 손님은 호출, 부른 손님은 입장 */
+li[data-next] [data-do="call"],
+li[data-status="called"] [data-do="seat"] {
+  background: var(--red);
+  color: #fff;
+}
+
+li[data-status="called"] {
+  background: var(--gold-soft);
+}
+
+li[data-status="called"] button:not([data-do="seat"], .icon) {
+  background: #fff;
+}
+
+li[data-status="called"] .no,
+.late {
+  color: var(--red) !important;
+}
+
+li[data-coming] .who span {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+li[data-status="seated"] .no,
+li[data-status="noshow"] .no,
+li[data-status="cancelled"] .no {
+  color: #a08b77;
+}
+
+.extra {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.extra button {
+  flex: 1 0 auto;
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#empty {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+
+#empty img {
+  border-radius: 50%;
+}
+
+#empty h2 {
+  margin-top: 14px;
+  font-size: 27px;
+}
+
+#empty p {
+  color: var(--sub);
+}
+
+/* ---------- 오른쪽: QR과 직접 추가 ---------- */
+
+aside {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 24px 24px;
+  overflow-y: auto;
+  background: var(--gold);
+}
+
+.art {
+  flex: 1 1 150px;
+  width: calc(100% + 48px);
+  max-width: none;
+  min-height: 96px;
+  max-height: 260px;
+  margin: 0 -24px -64px;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+
+figure {
+  position: relative;
+  overflow: hidden;
+  padding: 4px 18px 18px;
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  max-width: 264px;
+  height: auto;
+  margin: 0 auto -6px;
+}
+
+figcaption {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#add {
+  display: grid;
+  gap: 10px;
+}
+
+#add .label {
+  margin: 0;
+}
+
+#add .stepper {
+  border-color: transparent;
+}
+
+/* ---------- 아래 알림 ---------- */
+
+#toast {
+  position: fixed;
+  z-index: 3;
+  bottom: 20px;
+  left: calc((100vw - 340px) / 2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  min-height: 60px;
+  padding: 6px 8px 6px 22px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+#toast span {
+  padding-right: 14px;
+}
+
+#toast button {
+  flex: none;
+  min-height: 48px;
+  background: none;
+  color: var(--gold);
+}
+
+/* ---------- 세로로 세운 태블릿 ---------- */
+
+@media (max-width: 959px) {
+  #desk {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas: "head" "side" "main";
+  }
+
+  aside {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 18px 24px;
+  }
+
+  .art {
+    display: none;
+  }
+
+  figure {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 16px 4px 4px;
+    text-align: left;
+  }
+
+  figure img {
+    flex: none;
+    width: 156px;
+    margin: 0;
+  }
+
+  #add {
+    flex: 1;
+  }
+
+  #toast {
+    left: 50%;
+  }
+}
+
+/* ---------- 휴대폰 ---------- */
+
+@media (max-width: 599px) {
+  header {
+    gap: 8px;
+    padding: 10px 8px 10px 16px;
+  }
+
+  header img {
+    width: 40px;
+    height: 40px;
+  }
+
+  header h1 {
+    font-size: 0;
+  }
+
+  aside {
+    padding: 14px 16px;
+  }
+
+  figure {
+    display: none;
+  }
+
+  #add {
+    grid-template-columns: 1fr auto;
+  }
+
+  #add .label {
+    grid-column: 1 / -1;
+  }
+
+  #closed,
+  main > .offline {
+    margin-inline: 16px;
+  }
+
+  #closed {
+    flex-wrap: wrap;
+  }
+
+  nav {
+    padding: 0 16px;
+  }
+
+  li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+
+  .no {
+    font-size: 32px;
+  }
+
+  .acts {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+
+  .acts button:not(.icon) {
+    flex: 1;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "koyo-ramen",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": {
+    "bindings": [{ "name": "SHOP", "class_name": "Shop" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shop"] }],
+  "vars": {
+    // 직원 비밀번호를 잊었을 때: 숫자를 하나 올리고 다시 배포하면 /staff 에서 새로 정할 수 있다.
+    "PASSWORD_VERSION": "1"
+  },
+  "observability": { "enabled": true }
+}

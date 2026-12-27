@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>코요라멘 QR 안내문</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/poster.css" />
+  </head>
+  <body>
+    <article>
+      <img class="art" src="/koyo.jpg" width="653" height="659" alt="산타 모자를 쓰고 라멘을 먹는 다람쥐" />
+      <div class="how">
+        <h1>코요라멘<br />웨이팅 등록</h1>
+        <img class="qr" src="/qr.svg" alt="웨이팅 등록 QR 코드" />
+        <ol>
+          <li>휴대폰 카메라로 QR을 찍어요.</li>
+          <li>인원을 고르고 등록해요.</li>
+          <li><span>차례가 되면<br />그 화면으로 불러 드려요.</span></li>
+        </ol>
+      </div>
+    </article>
+    <button id="print" class="primary">인쇄하기</button>
+    <script type="module" src="/poster.js"></script>
+  </body>
+</html>

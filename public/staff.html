@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>코요라멘 웨이팅 관리</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/staff.webmanifest" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/staff.css" />
+  </head>
+  <body>
+    <div id="gate" hidden>
+      <form id="login">
+        <img src="/icon-192.png" width="112" height="112" alt="" />
+        <h1 id="gate-title"></h1>
+        <p id="gate-text"></p>
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" />
+        <label class="check"><input id="peek" type="checkbox" /> 비밀번호 보기</label>
+        <p id="gate-error" class="error" role="alert"></p>
+        <button class="primary">들어가기</button>
+      </form>
+    </div>
+
+    <div id="desk" hidden>
+      <header>
+        <img src="/icon-192.png" width="52" height="52" alt="" />
+        <h1>코요라멘 웨이팅</h1>
+        <button id="accept" class="switch" role="switch" aria-checked="false"><span></span><i></i></button>
+        <button id="menu-button" class="icon" aria-label="메뉴" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </button>
+        <div id="menu" hidden>
+          <a class="button" href="/poster" target="_blank">QR 안내문 인쇄</a>
+          <button data-menu="password">비밀번호 바꾸기</button>
+          <button data-menu="clear">목록 모두 비우기</button>
+          <button data-menu="logout">로그아웃</button>
+        </div>
+      </header>
+
+      <main>
+        <p id="offline" class="offline" role="status" hidden>연결이 끊겼어요. 다시 이어지면 목록이 저절로 맞춰져요.</p>
+        <div id="closed" hidden>
+          <p><b>지금은 손님이 등록할 수 없어요.</b> 영업을 시작할 때 눌러 주세요.</p>
+          <button id="start" class="primary">접수 시작</button>
+        </div>
+        <nav>
+          <button data-tab="line" aria-pressed="true">대기 <b id="line-count"></b></button>
+          <button data-tab="past" aria-pressed="false">지난 손님 <b id="past-count"></b></button>
+        </nav>
+        <ol id="list"></ol>
+        <div id="empty" hidden>
+          <img src="/icon-192.png" width="128" height="128" alt="" />
+          <h2></h2>
+          <p></p>
+        </div>
+      </main>
+
+      <aside>
+        <img class="art" src="/koyo.jpg" width="653" height="659" alt="" />
+        <figure>
+          <img src="/qr.svg" width="200" height="200" alt="손님 등록 페이지로 가는 QR 코드" />
+        </figure>
+        <form id="add">
+          <p id="new-size-label" class="label">휴대폰 없는 손님</p>
+          <div id="new-size" class="stepper" role="group" aria-labelledby="new-size-label"></div>
+          <button id="add-button" class="primary">대기에 추가</button>
+        </form>
+      </aside>
+
+      <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+    </div>
+
+    <template id="row">
+      <li>
+        <b class="no"></b>
+        <div class="who"><strong></strong><span></span></div>
+        <div class="acts">
+          <button data-do="call" data-for="waiting called"></button>
+          <button data-do="seat" data-for="waiting called">입장</button>
+          <button data-do="restore" data-for="seated noshow cancelled">되돌리기</button>
+          <button data-do="more" data-for="waiting called" class="icon" aria-label="더보기" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
+          </button>
+        </div>
+        <div class="extra" hidden>
+          <button data-do="noshow" data-for="called">노쇼</button>
+          <button data-do="restore" data-for="called">호출 취소</button>
+          <button data-do="up" data-for="waiting called">앞으로</button>
+          <button data-do="down" data-for="waiting called">뒤로</button>
+          <button data-do="last" data-for="waiting called">맨 뒤로</button>
+          <button data-do="resize" data-for="waiting called">인원 고치기</button>
+          <button data-do="cancel" data-for="waiting">대기 취소</button>
+        </div>
+      </li>
+    </template>
+
+    <dialog id="size-dialog" aria-labelledby="size-title">
+      <form method="dialog">
+        <h2 id="size-title"></h2>
+        <div id="size" class="stepper" role="group" aria-labelledby="size-title"></div>
+        <div class="choices">
+          <button type="button" data-close>닫기</button>
+          <button value="ok" class="primary">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <form method="dialog">
+        <h2 id="clear-title">목록을 모두 비울까요?</h2>
+        <p id="clear-text"></p>
+        <div class="choices">
+          <button type="button" data-close>그대로 두기</button>
+          <button value="ok" class="primary">모두 비우기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="password-dialog" aria-labelledby="password-title">
+      <form id="password-form">
+        <h2 id="password-title">비밀번호 바꾸기</h2>
+        <p>바꾸면 다른 기기는 모두 로그아웃돼요.</p>
+        <label for="current">지금 비밀번호</label>
+        <input id="current" type="password" autocomplete="current-password" />
+        <label for="next">새 비밀번호 (6자 이상)</label>
+        <input id="next" type="password" autocomplete="new-password" />
+        <p id="password-error" class="error" role="alert"></p>
+        <div class="choices">
+          <button type="button" data-close>닫기</button>
+          <button class="primary">바꾸기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <noscript>이 페이지를 쓰려면 자바스크립트를 켜 주세요.</noscript>
+    <script type="module" src="/staff.js"></script>
+  </body>
+</html>

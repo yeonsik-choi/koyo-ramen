@@ -1,0 +1,227 @@
+/* 모든 화면이 함께 쓰는 색, 글꼴, 버튼. 색은 다람쥐 그림에서 가져왔다. */
+:root {
+  color-scheme: light;
+  --ink: #33200f;
+  --sub: #755b46;
+  --line: #ede3d4;
+  --soft: #f6efe4;
+  --gold: #f8dc94;
+  --gold-soft: #fff4d6;
+  --red: #b3301d;
+  --red-deep: #8f2314;
+  --title: "Jua", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --text: "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+  font: 17px/1.5 var(--text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2 {
+  font: 400 32px/1.2 var(--title);
+}
+
+h1,
+h2,
+p,
+figcaption {
+  text-wrap: balance;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:active,
+.button:active {
+  filter: brightness(0.93);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.primary {
+  background: var(--red);
+  color: #fff;
+}
+
+.quiet {
+  background: none;
+  color: var(--sub);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  height: 60px;
+  padding: 0 18px;
+  border: 2px solid #d9c8b1;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+input:focus {
+  border-color: var(--red);
+  outline: 0;
+}
+
+/* 인원 고르기: − 2명 + */
+.stepper {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  height: 60px;
+  padding: 4px;
+  border: 2px solid #d9c8b1;
+  border-radius: 14px;
+  background: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stepper button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 9px;
+}
+
+.stepper output {
+  align-self: center;
+  padding-top: 5px; /* Jua는 글자가 줄 위쪽으로 치우쳐 있다 */
+  font: 400 28px/1 var(--title);
+  text-align: center;
+}
+
+.stepper [data-empty] {
+  color: #a08b77;
+}
+
+label,
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.error {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.error:empty {
+  display: none;
+}
+
+.offline {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  text-align: center;
+}
+
+dialog {
+  width: min(420px, calc(100vw - 32px));
+  margin: auto;
+  padding: 28px 24px 24px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+}
+
+dialog:not([open]) {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgb(51 32 15 / 0.55);
+}
+
+dialog h2 {
+  font-size: 26px;
+}
+
+dialog p {
+  margin-top: 8px;
+  color: var(--sub);
+}
+
+dialog form > * + label,
+dialog form > * + input,
+dialog form > * + .stepper,
+dialog form > * + .error {
+  margin-top: 16px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
