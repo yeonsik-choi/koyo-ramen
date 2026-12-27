@@ -12,11 +12,11 @@ export async function api(path, body) {
   try {
     res = await fetch(`/api${path}`, options);
   } catch {
-    throw new Error("인터넷 연결을 확인하고 다시 눌러 주세요.");
+    throw new Error("인터넷 연결을 확인하고 다시 눌러 주십시오.");
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.error ?? "문제가 생겼어요. 잠시 후 다시 해 주세요.");
+    const error = new Error(data.error ?? "문제가 생겼습니다. 잠시 후 다시 해 주십시오.");
     error.status = res.status;
     throw error;
   }

@@ -36,8 +36,8 @@ function showGate(first) {
   $("gate").hidden = false;
   $("gate-title").textContent = first ? "직원 비밀번호 정하기" : "직원 로그인";
   $("gate-text").textContent = first
-    ? "손님은 들어올 수 없게 비밀번호로 막아 둡니다. 6자 이상으로 정해 주세요."
-    : "한 번 로그인하면 이 기기에서는 다시 묻지 않아요.";
+    ? "손님은 들어올 수 없게 비밀번호로 막아 둡니다. 6자 이상으로 정해 주십시오."
+    : "한 번 로그인하면 이 기기에서는 다시 묻지 않습니다.";
   $("password").autocomplete = first ? "new-password" : "current-password";
   $("password").value = "";
   $("gate-error").textContent = "";
@@ -84,7 +84,7 @@ function receive(next) {
   for (const w of next.waits) {
     const was = before?.waits.find((old) => old.id === w.id);
     if (w.status === "cancelled" && w.doneBy === "guest" && was && isActive(was)) {
-      toast(`${w.no}번 손님이 웨이팅을 취소했어요`);
+      toast(`${w.no}번 손님이 웨이팅을 취소했습니다`);
     }
   }
 }
@@ -119,9 +119,9 @@ function render(first = false) {
   renderList(items, line, first);
 
   $("empty").hidden = items.length > 0;
-  $("empty").querySelector("h2").textContent = tab === "line" ? "기다리는 손님이 없어요" : "아직 지난 손님이 없어요";
+  $("empty").querySelector("h2").textContent = tab === "line" ? "기다리는 손님이 없습니다" : "아직 지난 손님이 없습니다";
   $("empty").querySelector("p").textContent =
-    tab === "line" ? "손님이 QR을 찍고 등록하면 여기에 바로 나타나요." : "입장하거나 취소한 손님이 여기에 모여요.";
+    tab === "line" ? "손님이 QR을 찍고 등록하면 여기에 바로 나타납니다." : "입장하거나 취소한 손님이 여기에 모입니다.";
 }
 
 function renderList(items, line, first) {
@@ -176,12 +176,12 @@ function fillNote(el, w) {
   let late = false;
   if (w.status === "waiting") {
     const waited = duration(now - w.createdAt);
-    text = `${waited ? `${waited}째 기다리는 중` : "방금 등록했어요"}${w.phone ? "" : ", 휴대폰 없음"}`;
+    text = `${waited ? `${waited}째 기다리는 중` : "방금 등록했습니다"}${w.phone ? "" : ", 휴대폰 없음"}`;
   } else if (w.status === "called") {
     const ago = duration(now - w.calledAt);
     const since = ago ? `${ago} 전 호출` : "방금 호출";
     late = !w.coming && now - w.calledAt > 3 * MINUTE;
-    text = !w.phone ? `${since}, 직접 불러 주세요` : w.coming ? "지금 오는 중이에요" : `${since}, 아직 답이 없어요`;
+    text = !w.phone ? `${since}, 직접 불러 주십시오` : w.coming ? "지금 오는 중입니다" : `${since}, 아직 답이 없습니다`;
   } else {
     const how = {
       seated: "입장",
@@ -242,11 +242,11 @@ $("list").addEventListener("click", async (event) => {
   render();
   const undo = () => send("restore", { id: w.id, to: w.status });
   const who = `${w.no}번 손님`;
-  if (what === "call") toast(w.phone ? `${who}을 불렀어요` : `${who}은 휴대폰이 없어요. 직접 불러 주세요`, w.status === "waiting" && undo);
+  if (what === "call") toast(w.phone ? `${who}을 불렀습니다` : `${who}은 휴대폰이 없습니다. 직접 불러 주십시오`, w.status === "waiting" && undo);
   if (what === "seat") toast(`${who} 입장`, undo);
   if (what === "noshow") toast(`${who} 노쇼`, undo);
   if (what === "cancel") toast(`${who} 대기 취소`, undo);
-  if (what === "restore") toast(`${who}을 대기로 되돌렸어요`);
+  if (what === "restore") toast(`${who}을 대기로 되돌렸습니다`);
 });
 
 const editPicker = sizePicker($("size"));
@@ -284,7 +284,7 @@ $("add").addEventListener("submit", async (event) => {
   const { size } = addPicker;
   addPicker.set(0); // 곧바로 비워서, 두 번 눌러도 한 팀만 들어간다
   const done = await send("add", { size });
-  if (done) toast(`${done.waits.at(-1).no}번으로 추가했어요. 손님에게 번호를 알려 주세요`);
+  if (done) toast(`${done.waits.at(-1).no}번으로 추가했습니다. 손님에게 번호를 알려 주십시오`);
   else if (!addPicker.size) addPicker.set(size);
 });
 
@@ -313,8 +313,8 @@ $("menu").addEventListener("click", async (event) => {
   if (what === "clear") {
     const waiting = state.waits.filter(isActive).length;
     $("clear-text").textContent = waiting
-      ? `아직 기다리는 ${waiting}팀도 함께 지워지고 되돌릴 수 없어요. 다음 손님은 1번부터 시작해요.`
-      : "되돌릴 수 없어요. 다음 손님은 1번부터 시작해요.";
+      ? `아직 기다리는 ${waiting}팀도 함께 지워지고 되돌릴 수 없습니다. 다음 손님은 1번부터 시작합니다.`
+      : "되돌릴 수 없습니다. 다음 손님은 1번부터 시작합니다.";
     $("clear-dialog").returnValue = "";
     $("clear-dialog").showModal();
   }
@@ -325,7 +325,7 @@ $("menu").addEventListener("click", async (event) => {
 });
 
 $("clear-dialog").addEventListener("close", () => {
-  if ($("clear-dialog").returnValue === "ok") send("clear").then((done) => done && toast("목록을 비웠어요"));
+  if ($("clear-dialog").returnValue === "ok") send("clear").then((done) => done && toast("목록을 비웠습니다"));
 });
 
 $("password-form").addEventListener("submit", async (event) => {
@@ -333,7 +333,7 @@ $("password-form").addEventListener("submit", async (event) => {
   try {
     await api("/staff/password", { current: $("current").value, next: $("next").value });
     $("password-dialog").close();
-    toast("비밀번호를 바꿨어요");
+    toast("비밀번호를 바꿨습니다");
   } catch (error) {
     $("password-error").textContent = error.message;
   }

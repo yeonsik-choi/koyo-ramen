@@ -2,8 +2,8 @@
 
 self.addEventListener("push", (event) => {
   event.waitUntil(
-    self.registration.showNotification("코요라멘에서 부르고 있어요", {
-      body: "자리가 준비됐어요. 지금 들어오세요!",
+    self.registration.showNotification("코요라멘에서 부르고 있습니다", {
+      body: "자리가 준비됐습니다. 지금 들어오십시오!",
       icon: "/icon-192.png",
       tag: "call",
       renotify: true,

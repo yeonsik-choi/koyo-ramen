@@ -159,7 +159,7 @@ form#join {
   20%, 40% { transform: rotate(2deg); }
 }
 
-/* 키가 작은 휴대폰에서도 "지금 갈게요"가 한 화면에 들어오게 */
+/* 키가 작은 휴대폰에서도 "지금 가겠습니다"가 한 화면에 들어오게 */
 @media (max-width: 759px) and (max-height: 620px) {
   [data-view="waiting"] .hero,
   [data-view="called"] .hero {

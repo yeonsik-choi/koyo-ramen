@@ -67,7 +67,7 @@ function render() {
     if ($("leave-dialog").open) $("leave-dialog").close(); // 취소 창에 호출 화면이 가려지지 않게
   }
 
-  $("count").textContent = waiting ? `지금 ${waiting}팀이 기다리고 있어요.` : "지금은 기다리는 손님이 없어요.";
+  $("count").textContent = waiting ? `지금 ${waiting}팀이 기다리고 있습니다.` : "지금은 기다리는 손님이 없습니다.";
   $("join-button").disabled = joining;
   $("join-button").textContent = "웨이팅 등록";
 
@@ -77,27 +77,27 @@ function render() {
     document.body.toggleAttribute("data-coming", me.coming);
   }
   if (view === "waiting") {
-    $("headline").textContent = me.ahead ? `앞에 ${me.ahead}팀 남았어요` : "다음 차례예요";
+    $("headline").textContent = me.ahead ? `앞에 ${me.ahead}팀 남았습니다` : "다음 차례입니다";
     renderAlerts();
   }
   if (view === "called") {
-    $("headline").textContent = "지금 들어오세요!";
+    $("headline").textContent = "지금 들어오십시오!";
     $("detail").textContent = me.coming
-      ? "직원에게 알렸어요.\n들어와서 번호를 말씀해 주세요."
-      : "자리가 준비됐어요.\n출발하면서 아래 버튼을 눌러 주세요.";
+      ? "직원에게 알렸습니다.\n들어와서 번호를 말씀해 주십시오."
+      : "자리가 준비됐습니다.\n출발하면서 아래 버튼을 눌러 주십시오.";
     $("coming").hidden = me.coming;
   }
   if (view === "gone") {
     const mine = me.doneBy === "guest";
-    $("gone-title").textContent = mine ? "웨이팅을 취소했어요" : "웨이팅이 취소됐어요";
+    $("gone-title").textContent = mine ? "웨이팅을 취소했습니다" : "웨이팅이 취소됐습니다";
     $("gone-text").textContent = mine
-      ? "다음에 또 들러 주세요."
+      ? "다음에 또 들러 주십시오."
       : me.status === "noshow"
-        ? "부른 뒤에 오시지 않아 취소했어요. 아직 기다리고 계셨다면 직원에게 말씀해 주세요."
-        : "아직 기다리고 계셨다면 직원에게 말씀해 주세요.";
+        ? "부른 뒤에 오시지 않아 취소했습니다. 아직 기다리고 계셨다면 직원에게 말씀해 주십시오."
+        : "아직 기다리고 계셨다면 직원에게 말씀해 주십시오.";
   }
 
-  document.title = view === "called" ? "지금 들어오세요! 코요라멘" : "코요라멘 웨이팅";
+  document.title = view === "called" ? "지금 들어오십시오! 코요라멘" : "코요라멘 웨이팅";
   updateAlarm(view === "called" ? me : null);
   keepScreenOn(view === "waiting" || view === "called");
 }
@@ -111,7 +111,7 @@ $("join").addEventListener("submit", async (event) => {
   if (joining) return;
   unlockSound();
   const { size } = picker;
-  $("join-error").textContent = size ? "" : "인원을 골라 주세요.";
+  $("join-error").textContent = size ? "" : "인원을 골라 주십시오.";
   if (!size) return;
 
   joining = true;
@@ -177,8 +177,8 @@ let pushFailed = false;
 function renderAlerts() {
   const { push, ahead } = state.me;
   $("detail").textContent = push
-    ? `${ahead ? "화면을 꺼도 괜찮아요." : "가게 앞에서 기다려 주세요."}\n차례가 되면 알려 드려요.`
-    : `${ahead ? "이 화면을 켜 두세요." : "가게 앞에서 화면을 켜 두세요."}\n차례가 되면 소리로 알려 드려요.`;
+    ? `${ahead ? "화면을 꺼도 괜찮습니다." : "가게 앞에서 기다려 주십시오."}\n차례가 되면 알려 드립니다.`
+    : `${ahead ? "이 화면을 켜 두십시오." : "가게 앞에서 화면을 켜 두십시오."}\n차례가 되면 소리로 알려 드립니다.`;
   $("push-on").hidden = !canPush || push || pushFailed || Notification.permission === "denied";
   $("sound-on").hidden = push || sound?.state === "running";
 }
@@ -201,7 +201,7 @@ async function turnOnPush() {
   } catch (error) {
     console.error(error);
     pushFailed = true;
-    $("alert-error").textContent = "이 휴대폰에서는 알림을 켤 수 없어요. 이 화면을 켜 두고 기다려 주세요.";
+    $("alert-error").textContent = "이 휴대폰에서는 알림을 켤 수 없습니다. 이 화면을 켜 두고 기다려 주십시오.";
   } finally {
     $("push-on").disabled = false;
     if (state?.me?.status === "waiting") renderAlerts();

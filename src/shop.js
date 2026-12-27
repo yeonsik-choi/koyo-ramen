@@ -36,7 +36,7 @@ export class Shop extends DurableObject {
         status TEXT NOT NULL,              -- waiting, called, seated, noshow, cancelled
         ord REAL NOT NULL,                 -- 줄 선 순서
         rings INTEGER NOT NULL DEFAULT 0,  -- 부른 횟수
-        coming INTEGER NOT NULL DEFAULT 0, -- 손님이 "지금 갈게요"를 눌렀는지
+        coming INTEGER NOT NULL DEFAULT 0, -- 손님이 "지금 가겠습니다"를 눌렀는지
         push TEXT,
         created_at INTEGER NOT NULL,
         called_at INTEGER,
@@ -85,16 +85,16 @@ export class Shop extends DurableObject {
         if (path === "/staff/login") return await this.logIn(body, request, url);
 
         const session = await this.session(request);
-        if (!session) throw new Refusal(401, "다시 로그인해 주세요.");
+        if (!session) throw new Refusal(401, "다시 로그인해 주십시오.");
         if (path === "/staff/do") return json(this.act(body, url));
         if (path === "/staff/password") return json(await this.changePassword(body, session));
         if (path === "/staff/logout") return this.logOut(session, url);
       }
-      throw new Refusal(404, "없는 주소예요.");
+      throw new Refusal(404, "없는 주소입니다.");
     } catch (error) {
       if (error instanceof Refusal) return json({ error: error.message }, error.status);
       console.error(error);
-      return json({ error: "문제가 생겼어요. 잠시 후 다시 해 주세요." }, 500);
+      return json({ error: "문제가 생겼습니다. 잠시 후 다시 해 주십시오." }, 500);
     }
   }
 
@@ -114,15 +114,15 @@ export class Shop extends DurableObject {
   // ---------- 손님 ----------
 
   join({ size, token }, ip) {
-    if (!isToken(token)) throw new Refusal(400, "페이지를 새로 고친 뒤 다시 해 주세요.");
+    if (!isToken(token)) throw new Refusal(400, "페이지를 새로 고친 뒤 다시 해 주십시오.");
     // 등록은 됐는데 응답만 끊겨 다시 누른 경우. 번호표를 또 만들지 않는다.
     if (this.rows().some((w) => w.token === token)) return { ok: true };
-    if (!this.isOpen()) throw new Refusal(409, "지금은 웨이팅을 받지 않고 있어요.");
+    if (!this.isOpen()) throw new Refusal(409, "지금은 웨이팅을 받지 않고 있습니다.");
 
     const now = Date.now();
     const recent = (this.joins.get(ip) ?? []).filter((at) => at > now - 10 * MINUTE);
     if (recent.length >= MAX_JOINS) {
-      throw new Refusal(429, "등록이 한꺼번에 몰렸어요. 잠시 후 다시 하거나 직원에게 말씀해 주세요.");
+      throw new Refusal(429, "등록이 한꺼번에 몰렸습니다. 잠시 후 다시 하거나 직원에게 말씀해 주십시오.");
     }
     this.add(size, token);
     this.joins.set(ip, [...recent, now]);
@@ -146,7 +146,7 @@ export class Shop extends DurableObject {
 
   savePush({ token, endpoint }) {
     const w = this.pickByToken(token, "waiting", "called");
-    if (!isPushEndpoint(endpoint)) throw new Refusal(400, "이 브라우저에서는 알림을 켤 수 없어요.");
+    if (!isPushEndpoint(endpoint)) throw new Refusal(400, "이 브라우저에서는 알림을 켤 수 없습니다.");
     this.sql.exec("UPDATE waits SET push = ? WHERE id = ?", endpoint, w.id);
     this.broadcast();
     return { ok: true };
@@ -183,7 +183,7 @@ export class Shop extends DurableObject {
     } else if (what === "up" || what === "down" || what === "last") {
       this.move(this.pick(id, "waiting", "called"), what);
     } else {
-      throw new Refusal(400, "모르는 동작이에요.");
+      throw new Refusal(400, "모르는 동작입니다.");
     }
     return this.broadcast();
   }
@@ -225,7 +225,7 @@ export class Shop extends DurableObject {
     checkSize(size);
     const rows = this.rows();
     if (rows.filter(isActive).length >= MAX_ACTIVE) {
-      throw new Refusal(409, "기다리는 손님이 너무 많아 더 등록할 수 없어요.");
+      throw new Refusal(409, "기다리는 손님이 너무 많아 더 등록할 수 없습니다.");
     }
     const no = Number(this.meta("last_no")) + 1;
     this.setMeta("last_no", String(no));
@@ -241,13 +241,13 @@ export class Shop extends DurableObject {
 
   pick(id, ...statuses) {
     const w = this.rows().find((row) => row.id === id);
-    if (!w || !statuses.includes(w.status)) throw new Refusal(409, "그사이 상태가 바뀌었어요. 목록을 다시 확인해 주세요.");
+    if (!w || !statuses.includes(w.status)) throw new Refusal(409, "그사이 상태가 바뀌었습니다. 목록을 다시 확인해 주십시오.");
     return w;
   }
 
   pickByToken(token, ...statuses) {
     const w = isToken(token) && this.rows().find((row) => row.token === token);
-    if (!w || !statuses.includes(w.status)) throw new Refusal(409, "그사이 상태가 바뀌었어요.");
+    if (!w || !statuses.includes(w.status)) throw new Refusal(409, "그사이 상태가 바뀌었습니다.");
     return w;
   }
 
@@ -330,10 +330,10 @@ export class Shop extends DurableObject {
   }
 
   async openSocket(request, url) {
-    if (request.headers.get("upgrade") !== "websocket") throw new Refusal(426, "웹소켓 주소예요.");
+    if (request.headers.get("upgrade") !== "websocket") throw new Refusal(426, "웹소켓 주소입니다.");
     checkOrigin(request, url);
     const staff = url.searchParams.has("staff") ? await this.session(request) : null;
-    if (url.searchParams.has("staff") && !staff) throw new Refusal(401, "다시 로그인해 주세요.");
+    if (url.searchParams.has("staff") && !staff) throw new Refusal(401, "다시 로그인해 주십시오.");
 
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
@@ -403,7 +403,7 @@ export class Shop extends DurableObject {
 
   async setUp({ password }, url) {
     const saved = await newPassword(password, this.env.PASSWORD_VERSION);
-    if (this.hasPassword()) throw new Refusal(409, "비밀번호가 이미 정해져 있어요. 새로 고침해 주세요.");
+    if (this.hasPassword()) throw new Refusal(409, "비밀번호가 이미 정해져 있습니다. 새로 고침해 주십시오.");
     this.setMeta("password", JSON.stringify(saved));
     this.sql.exec("DELETE FROM sessions");
     this.signOutScreens(() => true);
@@ -415,17 +415,17 @@ export class Shop extends DurableObject {
     const since = Date.now() - 10 * MINUTE;
     const tries = this.sql.exec("SELECT ip FROM login_tries WHERE at > ?", since).toArray();
     if (tries.length >= 50 || tries.filter((t) => t.ip === ip).length >= 5) {
-      throw new Refusal(429, "비밀번호를 여러 번 틀려 잠시 막아 두었어요. 10분 뒤에 다시 해 주세요.");
+      throw new Refusal(429, "비밀번호를 여러 번 틀려 잠시 막아 두었습니다. 10분 뒤에 다시 해 주십시오.");
     }
     // 확인하기 전에 먼저 센다. 한꺼번에 여러 번 보내 횟수 제한을 피하지 못하게 한다.
     this.sql.exec("INSERT INTO login_tries (ip, at) VALUES (?, ?)", ip, Date.now());
-    if (!(await this.isPassword(password))) throw new Refusal(403, "비밀번호가 달라요.");
+    if (!(await this.isPassword(password))) throw new Refusal(403, "비밀번호가 다릅니다.");
     this.sql.exec("DELETE FROM login_tries WHERE ip = ?", ip);
     return this.logInResponse(url);
   }
 
   async changePassword({ current, next }, session) {
-    if (!(await this.isPassword(current))) throw new Refusal(403, "지금 비밀번호가 달라요.");
+    if (!(await this.isPassword(current))) throw new Refusal(403, "지금 비밀번호가 다릅니다.");
     this.setMeta("password", JSON.stringify(await newPassword(next, this.env.PASSWORD_VERSION)));
     this.sql.exec("DELETE FROM sessions WHERE hash != ?", session);
     this.signOutScreens((staff) => staff !== session);
@@ -478,29 +478,29 @@ const clientIp = (request) => request.headers.get("cf-connecting-ip") ?? "unknow
 
 function checkSize(size) {
   if (!Number.isInteger(size) || size < 1 || size > MAX_SIZE) {
-    throw new Refusal(400, `인원은 1명부터 ${MAX_SIZE}명까지 고를 수 있어요.`);
+    throw new Refusal(400, `인원은 1명부터 ${MAX_SIZE}명까지 고를 수 있습니다.`);
   }
   return size;
 }
 
 function checkOrigin(request, url) {
   // 다른 사이트가 직원의 로그인 상태를 빌려 요청하는 것을 막는다.
-  if (request.headers.get("origin") !== url.origin) throw new Refusal(403, "이 사이트에서 보낸 요청이 아니에요.");
+  if (request.headers.get("origin") !== url.origin) throw new Refusal(403, "이 사이트에서 보낸 요청이 아닙니다.");
 }
 
 async function readBody(request) {
   const text = await request.text();
-  if (text.length > 4096) throw new Refusal(413, "내용이 너무 길어요.");
+  if (text.length > 4096) throw new Refusal(413, "내용이 너무 깁니다.");
   try {
     return Object(JSON.parse(text));
   } catch {
-    throw new Refusal(400, "잘못된 요청이에요.");
+    throw new Refusal(400, "잘못된 요청입니다.");
   }
 }
 
 async function newPassword(password, version) {
   if (typeof password !== "string" || [...password].length < PASSWORD_LENGTH) {
-    throw new Refusal(400, `비밀번호는 ${PASSWORD_LENGTH}자 이상으로 정해 주세요.`);
+    throw new Refusal(400, `비밀번호는 ${PASSWORD_LENGTH}자 이상으로 정해 주십시오.`);
   }
   const salt = randomHex(16);
   return { version, salt, hash: await hashPassword(password, salt) };
