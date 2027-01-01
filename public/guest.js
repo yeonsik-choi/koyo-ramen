@@ -1,6 +1,5 @@
 import { $, api, connect, keepScreenOn, sizePicker } from "./common.js";
 
-const SAVED = "koyo-ticket";
 const VIEWS = { waiting: "waiting", called: "called", seated: "seated", noshow: "gone", cancelled: "gone" };
 
 let state = null; // 서버가 마지막으로 알려 준 상태
@@ -9,45 +8,29 @@ let pending = null; // 등록 요청에 쓴 열쇠. 응답이 끊기면 같은 �
 let joining = false;
 
 // ---------- 내 번호표 기억하기 ----------
-// 주소 뒤(#)와 브라우저 저장소 두 곳에 둔다. 카메라 앱 안에서 연 페이지를 사파리로 옮겨도 번호표가 따라간다.
+// 주소 뒤(#)와 쿠키 두 곳에 둔다. 카메라 앱 안에서 연 페이지를 사파리로 옮겨도 번호표가 따라가고,
+// 아이폰 홈 화면에 추가해도 따라간다. 이때 쿠키는 복사되지만(iOS 17.2부터) localStorage는 복사되지 않는다.
 
-const fromAddress = location.hash.match(/^#([0-9a-f]{32})$/)?.[1];
-const tickets = [...new Set([fromAddress, recall()])].filter(Boolean);
-let token = tickets.shift() ?? null;
-
-function recall() {
-  try {
-    return localStorage.getItem(SAVED);
-  } catch {
-    return null;
-  }
-}
+const saved = [location.hash.slice(1), document.cookie.match(/(?:^|; )ticket=(\w+)/)?.[1]];
+let token; // 지금 쓰는 열쇠. 서버에 확인하기 전에는 undefined, 번호표가 없으면 null
 
 function remember(value) {
   token = value;
   rung = 0;
   history.replaceState(null, "", value ? `#${value}` : location.pathname);
-  try {
-    if (value) localStorage.setItem(SAVED, value);
-    else localStorage.removeItem(SAVED);
-  } catch {
-    // 저장이 막힌 브라우저에서는 주소에 남은 열쇠만 쓴다.
-  }
+  document.cookie = `ticket=${value ?? ""}; path=/; max-age=${value ? 24 * 3600 : 0}; samesite=lax; secure`;
 }
 
 // ---------- 서버 연결 ----------
 
 const link = connect("/api/ws", {
   banner: $("offline"),
-  hello: () => ({ token, turn: ++turn }),
+  hello: () => ({ tokens: token === undefined ? saved : [token], turn: ++turn }),
   onData(next) {
     if (next.turn !== turn) return; // 번호표를 바꾸기 전에 출발한 옛 소식
-    if (token && !next.me) {
-      // 어제 번호표이거나, 직원이 목록을 비운 경우
-      token = tickets.shift() ?? null;
-      if (token) return link.sayHello();
-      remember(null);
-    }
+    // 어제 번호표이거나 직원이 목록을 비웠으면 서버가 찾지 못한다. 그때는 잊는다.
+    const mine = next.me?.token ?? null;
+    if (mine !== token) remember(mine);
     joining = false;
     state = next;
     render();
@@ -64,7 +47,7 @@ function render() {
   for (const el of document.querySelectorAll("[data-on]")) el.hidden = !el.dataset.on.split(" ").includes(view);
   if (changed) {
     scrollTo(0, 0);
-    if ($("leave-dialog").open) $("leave-dialog").close(); // 취소 창에 호출 화면이 가려지지 않게
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close(); // 열어 둔 창에 호출 화면이 가려지지 않게
   }
 
   $("count").textContent = waiting ? `지금 ${waiting}팀이 기다리고 있습니다.` : "지금은 기다리는 손님이 없습니다.";
@@ -77,11 +60,12 @@ function render() {
     document.body.toggleAttribute("data-coming", me.coming);
   }
   if (view === "waiting") {
-    $("headline").textContent = me.ahead ? `앞에 ${me.ahead}팀 남았습니다` : "다음 차례입니다";
+    setHeadline(me.ahead ? `${me.ahead + 1}번째` : "다음", " 차례입니다");
+    $("detail").textContent = me.ahead ? `앞에 ${me.ahead}팀이 기다리고 있습니다.` : "가게 앞에서 기다려 주십시오.";
     renderAlerts();
   }
   if (view === "called") {
-    $("headline").textContent = "지금 들어오십시오!";
+    setHeadline("", "지금 들어오십시오!");
     $("detail").textContent = me.coming
       ? "직원에게 알렸습니다.\n들어와서 번호를 말씀해 주십시오."
       : "자리가 준비됐습니다.\n출발하면서 아래 버튼을 눌러 주십시오.";
@@ -100,6 +84,12 @@ function render() {
   document.title = view === "called" ? "지금 들어오십시오! 코요라멘" : "코요라멘 웨이팅";
   updateAlarm(view === "called" ? me : null);
   keepScreenOn(view === "waiting" || view === "called");
+}
+
+function setHeadline(strong, rest) {
+  const [b, span] = $("headline").children;
+  b.textContent = strong;
+  span.textContent = rest;
 }
 
 // ---------- 버튼 ----------
@@ -123,7 +113,7 @@ $("join").addEventListener("submit", async (event) => {
     remember(pending);
     pending = null;
     link.sayHello();
-    if (canPush && Notification.permission === "granted") turnOnPush();
+    if (way === "push" && Notification.permission === "granted") turnOnPush();
   } catch (error) {
     joining = false;
     $("join-button").disabled = false;
@@ -169,27 +159,50 @@ function newToken() {
 }
 
 // ---------- 알림: 화면을 끈 동안 ----------
-// 안드로이드 크롬, 삼성 인터넷 등은 된다. 아이폰은 홈 화면에 추가한 사이트만 허용해서 버튼이 나오지 않는다.
 
-const canPush = "PushManager" in window && "Notification" in window && "serviceWorker" in navigator;
-let pushFailed = false;
+const way = pushWay();
+for (const part of document.querySelectorAll("[data-way]")) part.hidden = part.dataset.way !== way;
+
+// 화면을 꺼도 알림을 받으려면 손님이 해야 할 일
+//   push: 버튼만 누르면 된다. 안드로이드 크롬, 삼성 인터넷, 홈 화면에서 연 아이폰
+//   home: 홈 화면에 추가해야 한다. 아이폰은 사파리에서 바로는 허용하지 않는다
+//   browser: 브라우저로 옮겨야 한다. 카카오톡이나 네이버 앱 안에서 연 페이지
+//   null: 방법이 없다
+function pushWay() {
+  const agent = navigator.userAgent;
+  const { standalone } = navigator; // 아이폰과 아이패드에만 있다. 홈 화면에서 열었으면 true
+  // 아이폰은 iOS 16.4부터 된다. 그때 함께 들어온 기능이 있는지로 가려낸다.
+  if (standalone !== undefined && !("wakeLock" in navigator)) return null;
+  if (/KAKAOTALK|inapp|; wv\)/i.test(agent) || (standalone === false && !agent.includes("Safari/"))) return "browser";
+  if ("PushManager" in window && "Notification" in window && "serviceWorker" in navigator) return "push";
+  return standalone === false ? "home" : null;
+}
 
 function renderAlerts() {
-  const { push, ahead } = state.me;
-  $("detail").textContent = push
-    ? `${ahead ? "화면을 꺼도 괜찮습니다." : "가게 앞에서 기다려 주십시오."}\n차례가 되면 알려 드립니다.`
-    : `${ahead ? "이 화면을 켜 두십시오." : "가게 앞에서 화면을 켜 두십시오."}\n차례가 되면 소리로 알려 드립니다.`;
-  $("push-on").hidden = !canPush || push || pushFailed || Notification.permission === "denied";
+  const { push } = state.me;
+  const blocked = way === "push" && Notification.permission === "denied";
+  $("push-on").hidden = push || blocked || !way;
   $("sound-on").hidden = push || sound?.state === "running";
+  $("alert-state").classList.toggle("ready", push);
+  $("alert-state").textContent = push
+    ? "화면을 꺼도 괜찮습니다.\n차례가 되면 알려 드립니다."
+    : blocked
+      ? "알림이 차단돼 있습니다. 설정에서 이 사이트의 알림을 허용하거나 이 화면을 켜 두십시오."
+      : way
+        ? "알림을 켜지 않으면 이 화면을 켜 두십시오."
+        : "이 화면을 켜 두십시오. 차례가 되면 소리로 알려 드립니다.";
+  if (push) $("guide").close();
 }
 
 $("push-on").addEventListener("click", () => {
   unlockSound();
-  turnOnPush();
+  if (way === "push") turnOnPush();
+  else openGuide();
 });
 
 async function turnOnPush() {
   $("push-on").disabled = true;
+  $("alert-error").textContent = "";
   try {
     if ((await Notification.requestPermission()) !== "granted") return;
     await navigator.serviceWorker.register("/sw.js");
@@ -200,12 +213,30 @@ async function turnOnPush() {
     await api("/push", { token, endpoint: subscription.endpoint });
   } catch (error) {
     console.error(error);
-    pushFailed = true;
-    $("alert-error").textContent = "이 휴대폰에서는 알림을 켤 수 없습니다. 이 화면을 켜 두고 기다려 주십시오.";
+    $("alert-error").textContent = "알림을 켜지 못했습니다. 다시 눌러 주십시오.";
   } finally {
     $("push-on").disabled = false;
     if (state?.me?.status === "waiting") renderAlerts();
   }
+}
+
+function openGuide() {
+  if (way === "home" && !document.querySelector("link[rel=manifest]")) {
+    // 이 매니페스트에는 시작 주소가 없어서, 아이폰은 읽는 순간의 주소를 # 뒤의 번호표까지 아이콘에 담는다.
+    // 그래서 처음부터 걸어 두지 않고, 주소에 번호표가 붙은 지금 건다.
+    const manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "/guest.webmanifest";
+    document.head.append(manifest);
+  }
+  if (way === "browser") {
+    const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+    $("to-browser").hidden = !kakao && navigator.standalone !== undefined; // 아이폰의 다른 앱은 메뉴로만 옮길 수 있다
+    $("to-browser").href = kakao
+      ? `kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}`
+      : `intent://${location.href.split("://")[1]}#Intent;scheme=https;end`;
+  }
+  $("guide").showModal();
 }
 
 // ---------- 알림: 화면을 켜 둔 동안 ----------

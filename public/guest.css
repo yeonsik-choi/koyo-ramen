@@ -110,6 +110,22 @@ form#join {
   margin-top: 20px;
 }
 
+#alert-state {
+  color: var(--sub);
+  font-size: 15px;
+  text-align: center;
+}
+
+#alert-state.ready {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
 .quiet {
   display: flex;
   margin-top: 14px;
@@ -119,6 +135,16 @@ form#join {
 [data-view="called"] .hero {
   height: 29vh;
   height: 29svh;
+}
+
+/* 몇 번째 차례인지 */
+[data-view="waiting"] h1 {
+  font-size: 38px;
+}
+
+h1 b {
+  color: var(--red);
+  font-weight: inherit;
 }
 
 /* 부를 때: 주머니에서 꺼내자마자 알아보도록 아래쪽을 통째로 빨갛게 */
@@ -159,6 +185,70 @@ form#join {
   20%, 40% { transform: rotate(2deg); }
 }
 
+/* 화면을 꺼도 알림 받는 방법 안내 */
+#guide h2 {
+  outline: 0; /* 창이 열릴 때 제목에 초점을 둔다. 닫기 버튼에 테두리가 생기지 않게 */
+}
+
+#guide ol {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+#guide li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: baseline;
+  counter-increment: step;
+}
+
+#guide li::before {
+  content: counter(step);
+  color: var(--red);
+  font: 400 26px/1 var(--title);
+}
+
+#guide li p {
+  margin: 0;
+  color: var(--ink);
+}
+
+#guide small {
+  display: block;
+  color: var(--sub);
+  font-size: 15px;
+}
+
+#guide svg,
+#guide li img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  vertical-align: -6px;
+}
+
+#guide svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#guide .button,
+#guide form > button {
+  display: flex;
+  margin-top: 20px;
+}
+
+#guide form > button {
+  width: 100%;
+}
+
 /* 키가 작은 휴대폰에서도 "지금 가겠습니다"가 한 화면에 들어오게 */
 @media (max-width: 759px) and (max-height: 620px) {
   [data-view="waiting"] .hero,
@@ -193,7 +283,8 @@ form#join {
     border-radius: 0;
   }
 
-  h1 {
+  h1,
+  [data-view="waiting"] h1 {
     font-size: 42px;
   }
 }

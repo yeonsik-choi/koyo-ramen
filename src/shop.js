@@ -299,6 +299,7 @@ export class Shop extends DurableObject {
       waiting: waiting.length,
       me: mine
         ? {
+            token,
             no: mine.no,
             size: mine.size,
             status: mine.status,
@@ -342,7 +343,8 @@ export class Shop extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // 손님 화면은 연결되면 자기 열쇠(token)를 보내고, 그 번호표의 상태를 받는다.
+  // 손님 화면은 연결되면 가지고 있는 열쇠(tokens)를 보내고, 그 번호표의 상태를 받는다.
+  // 열쇠가 둘이면 아직 기다리는 쪽을 고른다. 아이폰 홈 화면의 아이콘에는 처음 추가한 날의 열쇠가 계속 남는다.
   // turn은 그대로 돌려줘서, 열쇠를 바꾸기 전에 출발한 옛 상태를 화면이 걸러 내게 한다.
   webSocketMessage(ws, message) {
     if (ws.deserializeAttachment()?.staff) return;
@@ -352,11 +354,14 @@ export class Shop extends DurableObject {
     } catch {
       return;
     }
-    const token = isToken(hello.token) ? hello.token : null;
+    const tokens = Array.isArray(hello.tokens) ? hello.tokens.slice(0, 2).filter(isToken) : [];
     const turn = Number(hello.turn) || 0;
     this.rollover();
+    const rows = this.rows();
+    const mine = rows.filter((w) => tokens.includes(w.token));
+    const token = (mine.find(isActive) ?? mine.at(-1))?.token ?? null;
     ws.serializeAttachment({ token, turn });
-    ws.send(JSON.stringify({ ...this.guestView(this.rows(), token), turn }));
+    ws.send(JSON.stringify({ ...this.guestView(rows, token), turn }));
   }
 
   webSocketClose(ws, code, reason) {

@@ -6,6 +6,8 @@
     <title>코요라멘 웨이팅</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#f8dc94" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="코요라멘" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,7 +45,7 @@
       </section>
 
       <section data-on="waiting called" hidden>
-        <h1 id="headline" aria-live="assertive"></h1>
+        <h1 id="headline" aria-live="assertive"><b></b><span></span></h1>
         <p class="lead" id="detail"></p>
         <div class="ticket">
           <span>대기번호</span>
@@ -54,9 +56,10 @@
         <button id="coming" class="big" data-on="called">지금 가겠습니다</button>
 
         <div class="alerts" data-on="waiting">
-          <button id="push-on">화면을 꺼도 알림 받기</button>
-          <button id="sound-on">소리 켜기</button>
+          <button id="push-on" class="primary">화면을 꺼도 알림 받기</button>
+          <p id="alert-state"></p>
           <p id="alert-error" class="error" role="alert"></p>
+          <button id="sound-on">소리 켜기</button>
         </div>
         <button id="leave" class="quiet">웨이팅 취소</button>
       </section>
@@ -82,6 +85,56 @@
           <button value="stay">계속 기다리기</button>
           <button value="leave" class="primary">취소하기</button>
         </div>
+      </form>
+    </dialog>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+      <form method="dialog">
+        <h2 id="guide-title" tabindex="-1" autofocus>화면을 꺼도 알림 받기</h2>
+        <div data-way="home">
+          <p>홈 화면에 추가하면 알림을 받을 수 있습니다. 지금 순서는 그대로입니다.</p>
+          <ol>
+            <li>
+              <p>
+                주소창 옆의
+                <svg viewBox="0 0 24 24" role="img" aria-label="메뉴"><path d="M4 6.5h16M4 12h16M4 17.5h10" /></svg>
+                또는
+                <svg viewBox="0 0 24 24" role="img" aria-label="더 보기"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4" /></svg>
+                버튼을 누릅니다.
+                <small>공유 버튼이 바로 보이면 건너뜁니다.</small>
+              </p>
+            </li>
+            <li>
+              <p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3" /></svg>
+                <b>공유</b>를 누릅니다.
+              </p>
+            </li>
+            <li>
+              <p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8.5v7M8.5 12h7" /></svg>
+                <b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.
+                <small>목록을 아래로 내리면 있습니다.</small>
+              </p>
+            </li>
+            <li>
+              <p>
+                홈 화면에 생긴
+                <img src="/icon-192.png" width="24" height="24" alt="" />
+                <b>코요라멘</b>을 열고 <b>화면을 꺼도 알림 받기</b>를 누릅니다.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <div data-way="browser">
+          <p>지금은 다른 앱 안에서 열려 있어 알림을 받을 수 없습니다.</p>
+          <p>
+            이 화면의 메뉴에서 <b>다른 브라우저로 열기</b>나 <b>Safari로 열기</b>를 누르면 받을 수 있습니다. 지금 순서는
+            그대로입니다.
+          </p>
+          <a id="to-browser" class="button primary">브라우저에서 열기</a>
+        </div>
+        <button>닫기</button>
       </form>
     </dialog>
 
