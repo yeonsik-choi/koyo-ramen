@@ -14,7 +14,7 @@ body {
 
 article {
   display: grid;
-  grid-template-rows: 50% 1fr;
+  grid-template-rows: 44% 1fr;
   width: 210mm;
   height: 297mm;
   background: var(--gold);
@@ -26,7 +26,7 @@ article {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 45%;
+  object-position: 50% 52%;
 }
 
 .how {
@@ -71,6 +71,42 @@ li::before {
   content: counter(step);
   color: var(--red);
   font: 400 10mm/1 var(--title);
+}
+
+/* 알림 켜기. 손님 화면에 나오는 버튼을 그대로 그려 둔다 */
+.alarm {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8mm;
+  margin-top: 3mm;
+  padding: 5mm 7mm;
+  border-radius: 6mm;
+  background: #fff;
+}
+
+.alarm b {
+  padding: 4mm 6mm;
+  border-radius: 4mm;
+  background: var(--red);
+  color: #fff;
+  font-size: 6.6mm;
+  line-height: 1.3;
+}
+
+.alarm p {
+  font-size: 5.4mm;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.alarm small {
+  display: block;
+  margin-top: 1mm;
+  color: var(--sub);
+  font-size: 4.7mm;
+  font-weight: 500;
 }
 
 @media screen and (max-width: 830px) {
