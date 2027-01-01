@@ -354,7 +354,8 @@ export class Shop extends DurableObject {
     } catch {
       return;
     }
-    const tokens = Array.isArray(hello.tokens) ? hello.tokens.slice(0, 2).filter(isToken) : [];
+    // 새로 배포하기 전부터 열려 있던 화면은 열쇠 하나(token)만 보낸다. 그 손님이 번호표를 잃지 않게 함께 받는다.
+    const tokens = (Array.isArray(hello.tokens) ? hello.tokens.slice(0, 2) : [hello.token]).filter(isToken);
     const turn = Number(hello.turn) || 0;
     this.rollover();
     const rows = this.rows();
